@@ -12,7 +12,11 @@
 // extension's stage may), and their values come from the photo's
 // `colorGrading` params.
 
-import type { ColorGradingParams, Line, ProcessingStageContribution, UniformDeclaration } from "./safelight";
+import type { ColorGradingParams, ProcessingStageContribution, UniformDeclaration } from "./safelight";
+
+/** A release line: the process version its stage text was written for, and
+ *  the extension's major version. */
+export type Line = 1 | 2 | 3;
 
 export const STAGE_ID = "safelight.color-grading.grade";
 

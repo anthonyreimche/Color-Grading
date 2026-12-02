@@ -3,14 +3,15 @@
 // attribution-preservation term (GPL v3 §7b) — see LICENSE. This notice must
 // be preserved in derived versions.
 
-// Registers the Develop "Colour Grading" panel and the wheels' stage of this
-// release's line. It was core's built-in `core.color-grading` until Safelight
+// Registers the Develop "Colour Grading" panel, Preferences ▸ Colour Grading
+// and the wheels' stage of this release's line. It was core's built-in `core.color-grading` until Safelight
 // 3.2.0 and keeps that panel id, so saved layouts keep it where it was.
 
 import { ColorGradingPanel } from "./ColorGradingPanel";
 import { initRuntime } from "./rt";
-import type { Line, SafelightAPI } from "./safelight";
-import { colorGradingStage } from "./stages";
+import type { SafelightAPI } from "./safelight";
+import { COLOR_GRADING_SETTINGS } from "./settings";
+import { type Line, colorGradingStage } from "./stages";
 import { colorGradingCss } from "./styles";
 
 export const PANEL_ID = "core.color-grading";
@@ -31,4 +32,5 @@ export function activate(host: SafelightAPI): void {
     modules: ["develop"],
     onReset: () => void host.stores.useDevelopStore.getState().resetParams(["colorGrading"], "Reset Colour Grading"),
   });
+  host.registerSettings(COLOR_GRADING_SETTINGS);
 }

@@ -6,8 +6,9 @@
 
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import type { ColorGradingParams, Line, ProcessingStageContribution } from "../src/safelight";
-import { STAGE_ID, colorGradingStage, isNeutralColorGrading } from "../src/stages";
+import type { ColorGradingParams, ProcessingStageContribution } from "../src/safelight";
+import { type Line, STAGE_ID, colorGradingStage, isNeutralColorGrading } from "../src/stages";
+import { deriveFor } from "./support/fake-api";
 
 const LINE_HASHES: Record<Line, string> = {
   1: "fe57ac4e2f95c76228f7c8b2dc34522000a507b29693c0f24cafc7461270c088",
@@ -73,18 +74,18 @@ describe("colorGradingStage", () => {
   });
 
   it("takes line 1's uniforms from the photo's wheels and ranges", () => {
-    expect(colorGradingStage(1).derive?.({ colorGrading: GRADED })).toEqual(GRADED_VALUES);
+    expect(deriveFor(colorGradingStage(1), GRADED)).toEqual(GRADED_VALUES);
   });
 
   it("adds whether the wheels do anything from line 2", () => {
     const stage = colorGradingStage(3);
-    expect(stage.derive?.({ colorGrading: GRADED })).toEqual({ ...GRADED_VALUES, uColorGradingActive: true });
-    expect(stage.derive?.({ colorGrading: NEUTRAL })).toMatchObject({ uColorGradingActive: false });
+    expect(deriveFor(stage, GRADED)).toEqual({ ...GRADED_VALUES, uColorGradingActive: true });
+    expect(deriveFor(stage, NEUTRAL)).toMatchObject({ uColorGradingActive: false });
   });
 
   it.each([1, 3] as const)("derives a value for every uniform line %i declares, and nothing else", (line) => {
     const stage = colorGradingStage(line);
-    expect(Object.keys(stage.derive?.({ colorGrading: GRADED }) ?? {}).sort()).toEqual(
+    expect(Object.keys(deriveFor(stage, GRADED)).sort()).toEqual(
       stage.uniforms.map((u) => u.key).sort(),
     );
   });
@@ -117,7 +118,7 @@ describe("dormantWhen", () => {
     const rule = stage.dormantWhen ?? {};
     expect(Object.keys(rule)).not.toEqual([]);
     for (const wheels of [NEUTRAL, { ...NEUTRAL, shadowRange: 10, highlightRange: 90 }]) {
-      expect(stage.derive?.({ colorGrading: wheels })).toMatchObject(rule);
+      expect(deriveFor(stage, wheels)).toMatchObject(rule);
     }
   });
 
@@ -130,7 +131,7 @@ describe("dormantWhen", () => {
     ["global luma alone", { ...NEUTRAL, global: { hue: 0, sat: 0, luma: 3 } }],
   ] as const)("breaks for a moved %s wheel", (_, wheels) => {
     const rule = colorGradingStage(3).dormantWhen ?? {};
-    const derived: Record<string, unknown> = colorGradingStage(3).derive?.({ colorGrading: wheels }) ?? {};
+    const derived: Record<string, unknown> = deriveFor(colorGradingStage(3), wheels);
     expect(Object.entries(rule).every(([key, value]) => derived[key] === value)).toBe(false);
   });
 });

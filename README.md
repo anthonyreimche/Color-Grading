@@ -7,7 +7,9 @@ The Develop **Colour Grading** panel: four colour wheels and two blend ranges.
   the fields under it. Double-click a wheel to clear its colour. The slider
   under each wheel lifts or lowers that range's brightness.
 - **Shadow Range** and **Highlight Range** set how far into the midtones the
-  shadows and highlights wheels reach.
+  shadows and highlights wheels reach. They're labelled **Shadows** and
+  **Highlights** so they fit beside the other sliders; Preferences ▸ Colour
+  Grading can show their full names instead.
 
 The tint never shifts brightness on its own: only the luma sliders do. Each
 gesture is one Undo step. Right-click the panel's header and choose
