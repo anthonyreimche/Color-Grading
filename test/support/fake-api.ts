@@ -2,18 +2,18 @@
 // extension uses: reading any other member throws, naming it, so a test shows
 // what to add here when the extension starts using more. The develop store
 // holds the grading params the way core's does and records every write. Core's
-// Panel draws its children; core's Slider is replaced by a stub that keeps the
-// props it was last rendered with, so a test can drive a drag and its commit
-// the way the real one would.
+// Panel draws its children; core's Slider and ColourWheel are replaced by stubs
+// that keep the props they were last rendered with, so a test can drive a drag
+// and its commit the way the real ones would.
 
 import * as React from "react";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import type {
   ColorGradingParams,
+  ColourWheelProps,
   DevelopParams,
   DevelopState,
   EditSnapshot,
-  NumberInputProps,
   PanelContribution,
   PanelProps,
   ProcessingStageContribution,
@@ -31,7 +31,7 @@ type FakeDevelopStore = UseBoundStore<StoreApi<FakeDevelop>>;
 
 export type DevelopCall =
   | { setParam: keyof DevelopParams; value: DevelopParams[keyof DevelopParams] }
-  | { commitEdit: string }
+  | { commitEdit: string; detail?: string }
   | { undo: true }
   | { redo: true }
   | { resetParams: (keyof DevelopParams)[]; label: string };
@@ -81,10 +81,6 @@ export const TOKENS: UITokens = {
   rowSelected: "var(--sl-row-selected)",
 };
 
-/** What the fake cursor theme resolves the built-in crosshair token to, until
- *  a test changes the theme with `rig.setCrosshair`. */
-export const THEMED_CROSSHAIR = "cell";
-
 /** A fake of `T` from the members a test needs: reading any other member
  *  throws, naming it. `T` is assignable to `Partial<T>`, so the assertion
  *  narrows rather than converts. */
@@ -133,12 +129,12 @@ export interface Rig {
   settingsSections: SettingsContribution[];
   /** Stores an extension setting as Preferences would, telling its listeners. */
   setSetting(key: string, value: unknown): void;
-  /** A cursor theme change: what the crosshair token resolves to from now on. */
-  setCrosshair(css: string): void;
   /** The props core's Panel was last rendered with. */
   panelProps(): Omit<PanelProps, "children">;
   /** The latest props of each slider drawn in `root`, in document order. */
   sliders(root: ParentNode): SliderProps[];
+  /** The latest props of each colour wheel drawn in `root`, in document order. */
+  wheels(root: ParentNode): ColourWheelProps[];
 }
 
 export function fakeApi(colorGrading: ColorGradingParams = DEFAULT_GRADING): Rig {
@@ -153,10 +149,11 @@ export function fakeApi(colorGrading: ColorGradingParams = DEFAULT_GRADING): Rig
     settings.set(key, value);
     for (const cb of settingsListeners) cb(key, value);
   };
-  let crosshair = THEMED_CROSSHAIR;
   let lastPanel: Omit<PanelProps, "children"> | null = null;
   const sliderProps = new Map<number, SliderProps>();
   let nextSlider = 0;
+  const wheelProps = new Map<number, ColourWheelProps>();
+  let nextWheel = 0;
 
   const snapshot = (label: string, grading: ColorGradingParams): EditSnapshot => ({
     timestamp: 0,
@@ -175,8 +172,8 @@ export function fakeApi(colorGrading: ColorGradingParams = DEFAULT_GRADING): Rig
       if (key !== "colorGrading") throw new Error(`The fake develop store holds only colorGrading, not ${key}`);
       set({ params: gradingParams(value as ColorGradingParams) });
     },
-    commitEdit: async (label) => {
-      calls.push({ commitEdit: label });
+    commitEdit: async (label, options) => {
+      calls.push(options?.detail === undefined ? { commitEdit: label } : { commitEdit: label, detail: options.detail });
       const { params, history, historyIndex } = get();
       if (JSON.stringify(params.colorGrading) === JSON.stringify(history[historyIndex].params.colorGrading)) return;
       const next = [...history.slice(0, historyIndex + 1), snapshot(label, params.colorGrading)];
@@ -215,18 +212,10 @@ export function fakeApi(colorGrading: ColorGradingParams = DEFAULT_GRADING): Rig
     return React.createElement("div", { "data-kit": "stack", "data-gap": gap }, children);
   }
 
-  function NumberInput({ value, onChange, width, ...rest }: NumberInputProps) {
-    return React.createElement("input", {
-      type: "number",
-      "data-kit": "number-input",
-      "data-width": width,
-      value,
-      onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-        const n = Number(e.target.value);
-        if (e.target.value.trim() !== "" && Number.isFinite(n)) onChange(n);
-      },
-      ...rest,
-    });
+  function ColourWheel(props: ColourWheelProps) {
+    const id = React.useRef(nextWheel++).current;
+    wheelProps.set(id, props);
+    return React.createElement("div", { "data-colour-wheel": id }, props.label);
   }
 
   const api = fake<SafelightAPI>(
@@ -249,10 +238,9 @@ export function fakeApi(colorGrading: ColorGradingParams = DEFAULT_GRADING): Rig
         },
         "api.settings",
       ),
-      components: fake<SafelightAPI["components"]>({ Panel, Slider }, "api.components"),
+      components: fake<SafelightAPI["components"]>({ Panel, Slider, ColourWheel }, "api.components"),
       stores: fake<SafelightAPI["stores"]>({ useDevelopStore: storeOf<DevelopState, FakeDevelop>(develop, "develop state") }, "api.stores"),
-      ui: fake<SafelightAPI["ui"]>({ tokens: TOKENS, NumberInput, Stack }, "api.ui"),
-      cursors: fake<SafelightAPI["cursors"]>({ resolve: (token: string) => (token === "crosshair" ? crosshair : token) }, "api.cursors"),
+      ui: fake<SafelightAPI["ui"]>({ tokens: TOKENS, Stack }, "api.ui"),
     },
     "api",
   );
@@ -266,9 +254,6 @@ export function fakeApi(colorGrading: ColorGradingParams = DEFAULT_GRADING): Rig
     stylesheets,
     settingsSections,
     setSetting,
-    setCrosshair: (css) => {
-      crosshair = css;
-    },
     panelProps: () => {
       if (!lastPanel) throw new Error("Panel has not rendered");
       return lastPanel;
@@ -279,29 +264,11 @@ export function fakeApi(colorGrading: ColorGradingParams = DEFAULT_GRADING): Rig
         if (!props) throw new Error("a slider without props");
         return props;
       }),
-  };
-}
-
-/** A 2D context that draws nothing: jsdom has no canvas, and the wheels paint
- *  theirs as they mount. */
-export function stubCanvas(): () => void {
-  const original = HTMLCanvasElement.prototype.getContext;
-  const noop = () => {};
-  const ctx = {
-    createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
-    putImageData: noop,
-    clearRect: noop,
-    drawImage: noop,
-    save: noop,
-    restore: noop,
-    setTransform: noop,
-    beginPath: noop,
-    arc: noop,
-    stroke: noop,
-    fill: noop,
-  };
-  HTMLCanvasElement.prototype.getContext = (() => ctx) as unknown as typeof original;
-  return () => {
-    HTMLCanvasElement.prototype.getContext = original;
+    wheels: (root) =>
+      [...root.querySelectorAll("[data-colour-wheel]")].map((el) => {
+        const props = wheelProps.get(Number(el.getAttribute("data-colour-wheel")));
+        if (!props) throw new Error("a colour wheel without props");
+        return props;
+      }),
   };
 }

@@ -76,13 +76,11 @@ describe("activate", () => {
     expect(field.type === "select" && field.options.map((o) => o.label)).toEqual(["Shadows, Highlights", "Shadow Range, Highlight Range"]);
   });
 
-  it("sizes its small text with core's type tokens, which follow Larger text", () => {
+  it("sizes no text of its own: core's wheels draw theirs, which follow Larger text", () => {
     const rig = fakeApi();
     activate(rig.api);
     const { css } = rig.stylesheets[0];
-    expect(css).toContain(`.${cls.wheelLabel}) { font-size: var(--sl-text-xs);`);
-    expect(css).toContain(`font-size: var(--sl-text-2xs);`);
-    expect(css).not.toMatch(/font-size: \d+px/);
-    expect(css).not.toContain("sl-larger-text");
+    expect(css).not.toContain("font-size");
+    expect(css).toContain(`.${cls.wheels})`);
   });
 });

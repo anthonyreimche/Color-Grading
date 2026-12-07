@@ -3,9 +3,10 @@
 The Develop **Colour Grading** panel: four colour wheels and two blend ranges.
 
 - **Wheels:** Shadows, Midtones, Highlights and Global. Drag on a wheel to
-  set its hue and saturation (hold Shift for fine control), or type them in
-  the fields under it. Double-click a wheel to clear its colour. The slider
-  under each wheel lifts or lowers that range's brightness.
+  set its hue and saturation (hold Shift for fine control), type them in the
+  fields under it, or step them with the arrow keys while the wheel has the
+  focus. Double-click a wheel to clear its colour. The slider under each
+  wheel lifts or lowers that range's brightness.
 - **Shadow Range** and **Highlight Range** set how far into the midtones the
   shadows and highlights wheels reach. They're labelled **Shadows** and
   **Highlights** so they fit beside the other sliders; Preferences ▸ Colour
@@ -14,6 +15,10 @@ The Develop **Colour Grading** panel: four colour wheels and two blend ranges.
 The tint never shifts brightness on its own: only the luma sliders do. Each
 gesture is one Undo step. Right-click the panel's header and choose
 **Reset to defaults** to clear all of it as one step.
+
+From 3.2.0 the wheels are Safelight's own colour wheels (Safelight 3.2.10 or
+newer), so they follow the theme and your slider style. Grading made with
+earlier releases is unchanged.
 
 Until Safelight 3.2.0 this panel was built in. It keeps the built-in panel's
 id (`core.color-grading`), so layouts saved before then keep it where it was,
