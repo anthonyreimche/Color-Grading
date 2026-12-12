@@ -25,6 +25,10 @@ id (`core.color-grading`), so layouts saved before then keep it where it was,
 and photos keep their grading. While the extension is off or uninstalled,
 those photos show without it; Develop says so and offers to bring it back.
 
+## Languages
+
+From 3.3.0, on Safelight 3.2.11 or newer, the panel and Preferences ▸ Colour Grading follow Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text. Undo's step names stay in English, because they are saved with the edit.
+
 ## Resting block
 
 From 3.1.0, on Safelight 3.2.1 or newer, the live view leaves the Colour Grading block out of the develop shader while the wheels are neutral (no colour offset and no luma lift), on lines 2 and 3 (line 1 grades every pixel and clips). The picture is the same either way, and thumbnails and exports always run it.

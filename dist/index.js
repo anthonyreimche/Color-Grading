@@ -77,7 +77,7 @@ function d(n, r) {
 	return e.useEffect(() => t.settings.onChange(() => o(i())), []), a;
 }
 function f() {
-	let { Panel: n, Slider: i, ColourWheel: a } = t.components, { Stack: s } = t.ui, f = t.stores.useDevelopStore, p = f((e) => e.params), m = f((e) => e.setParam), h = f((e) => e.commitEdit), g = d(r, "short") === "full", _ = p.colorGrading, v = (e, t) => {
+	let { Panel: n, Slider: i, ColourWheel: a } = t.components, { Stack: s } = t.ui, f = t.stores.useDevelopStore, p = f((e) => e.params), m = f((e) => e.setParam), h = f((e) => e.commitEdit), g = d(r, "short") === "full", _ = t.i18n.useT(), v = p.colorGrading, y = (e, t) => {
 		let n = f.getState().params.colorGrading;
 		m("colorGrading", {
 			...n,
@@ -86,41 +86,42 @@ function f() {
 				...t
 			}
 		});
-	}, y = (e, t) => void h(`Colour Grading – ${e}`, t === void 0 ? void 0 : { detail: t }), b = (e, t) => {
+	}, b = (e, t) => void h(`Colour Grading – ${e}`, t === void 0 ? void 0 : { detail: t }), x = (e, t) => {
 		let { hue: n, sat: r } = f.getState().params.colorGrading[e];
-		y(t, `Hue ${Math.round(n)}° · Saturation ${Math.round(r)}%`);
+		b(t, `Hue ${Math.round(n)}° · Saturation ${Math.round(r)}%`);
 	};
 	return /* @__PURE__ */ e.createElement(n, {
-		title: "Colour Grading",
+		id: "Colour Grading",
+		title: _("Colour Grading"),
 		defaultOpen: !1
 	}, /* @__PURE__ */ e.createElement("div", { className: o.wheels }, u.map(({ key: t, label: n, lightness: r }) => /* @__PURE__ */ e.createElement(a, {
 		key: t,
-		label: n,
-		hue: _[t].hue,
-		saturation: _[t].sat,
+		label: _(n),
+		hue: v[t].hue,
+		saturation: v[t].sat,
 		lightness: r,
 		maxSize: 112,
-		onChange: ({ hue: e, saturation: n }) => v(t, {
+		onChange: ({ hue: e, saturation: n }) => y(t, {
 			hue: e,
 			sat: n
 		}),
-		onCommit: () => b(t, n),
+		onCommit: () => x(t, n),
 		level: {
-			label: "brightness",
-			value: Math.round(_[t].luma),
+			label: _("brightness"),
+			value: Math.round(v[t].luma),
 			min: -100,
 			max: 100,
 			step: 1,
 			defaultValue: 0,
-			onChange: (e) => v(t, { luma: e }),
-			onCommit: () => y(n)
+			onChange: (e) => y(t, { luma: e }),
+			onCommit: () => b(n)
 		}
 	}))), /* @__PURE__ */ e.createElement("div", { className: o.ranges }, /* @__PURE__ */ e.createElement(s, { gap: 2 }, l.map((t) => {
 		let n = /* @__PURE__ */ e.createElement(i, {
 			key: t.key,
-			label: g ? t.label : t.short,
-			title: c[t.key],
-			value: Math.round(_[t.key]),
+			label: _(g ? t.label : t.short),
+			title: _(c[t.key]),
+			value: Math.round(v[t.key]),
 			min: 0,
 			max: 100,
 			step: 1,
@@ -129,12 +130,12 @@ function f() {
 				...f.getState().params.colorGrading,
 				[t.key]: e
 			}),
-			onCommit: () => y(t.label)
+			onCommit: () => b(t.label)
 		});
 		return g ? n : /* @__PURE__ */ e.createElement("div", {
 			key: t.key,
 			role: "group",
-			"aria-label": t.label
+			"aria-label": _(t.label)
 		}, n);
 	}))));
 }

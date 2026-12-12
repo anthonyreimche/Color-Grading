@@ -30,7 +30,7 @@ const labels = (rig: ReturnType<typeof setup>["rig"]) => rig.develop.getState().
 describe("ColorGradingPanel", () => {
   it("is core's Colour Grading panel, closed by default", () => {
     const { rig } = setup();
-    expect(rig.panelProps()).toEqual({ title: "Colour Grading", defaultOpen: false });
+    expect(rig.panelProps()).toEqual({ id: "Colour Grading", title: "Colour Grading", defaultOpen: false });
   });
 
   it("draws the four wheels with core's colour wheel, at their lightness and at most 112 px", () => {

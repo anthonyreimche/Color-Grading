@@ -49,6 +49,7 @@ export function ColorGradingPanel() {
   const setParam = useDevelopStore((s) => s.setParam);
   const commitEdit = useDevelopStore((s) => s.commitEdit);
   const fullLabels = useSetting<RangeLabels>(RANGE_LABELS, "short") === "full";
+  const t = api.i18n.useT();
 
   const cg = params.colorGrading;
 
@@ -58,6 +59,7 @@ export function ColorGradingPanel() {
     setParam("colorGrading", { ...now, [key]: { ...now[key], ...partial } });
   };
 
+  // Undo's step names are stored with the edit, so they stay English.
   const commit = (label: string, detail?: string) => void commitEdit(`Colour Grading – ${label}`, detail === undefined ? undefined : { detail });
   const commitWheel = (key: WheelKey, label: string) => {
     const { hue, sat } = useDevelopStore.getState().params.colorGrading[key];
@@ -65,12 +67,12 @@ export function ColorGradingPanel() {
   };
 
   return (
-    <Panel title="Colour Grading" defaultOpen={false}>
+    <Panel id="Colour Grading" title={t("Colour Grading")} defaultOpen={false}>
       <div className={cls.wheels}>
         {WHEELS.map(({ key, label, lightness }) => (
           <ColourWheel
             key={key}
-            label={label}
+            label={t(label)}
             hue={cg[key].hue}
             saturation={cg[key].sat}
             lightness={lightness}
@@ -78,7 +80,7 @@ export function ColorGradingPanel() {
             onChange={({ hue, saturation }) => updateRange(key, { hue, sat: saturation })}
             onCommit={() => commitWheel(key, label)}
             level={{
-              label: "brightness",
+              label: t("brightness"),
               value: Math.round(cg[key].luma),
               min: -100,
               max: 100,
@@ -97,8 +99,8 @@ export function ColorGradingPanel() {
             const slider = (
               <Slider
                 key={r.key}
-                label={fullLabels ? r.label : r.short}
-                title={RANGE_TOOLTIPS[r.key]}
+                label={t(fullLabels ? r.label : r.short)}
+                title={t(RANGE_TOOLTIPS[r.key])}
                 value={Math.round(cg[r.key])}
                 min={0}
                 max={100}
@@ -114,7 +116,7 @@ export function ColorGradingPanel() {
             return fullLabels ? (
               slider
             ) : (
-              <div key={r.key} role="group" aria-label={r.label}>
+              <div key={r.key} role="group" aria-label={t(r.label)}>
                 {slider}
               </div>
             );

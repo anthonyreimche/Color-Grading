@@ -135,9 +135,25 @@ export interface Rig {
   sliders(root: ParentNode): SliderProps[];
   /** The latest props of each colour wheel drawn in `root`, in document order. */
   wheels(root: ParentNode): ColourWheelProps[];
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
 }
 
-export function fakeApi(colorGrading: ColorGradingParams = DEFAULT_GRADING): Rig {
+/** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
+const fill = (text: string, values?: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
+
+export interface Language {
+  language?: string;
+  messages?: Record<string, string>;
+}
+
+export function fakeApi(colorGrading: ColorGradingParams = DEFAULT_GRADING, { language = "en", messages = {} }: Language = {}): Rig {
+  const asked = new Set<string>();
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return fill(messages[key] ?? key, values);
+  };
   const calls: DevelopCall[] = [];
   const panels: PanelContribution[] = [];
   const stages: ProcessingStageContribution[] = [];
@@ -238,6 +254,16 @@ export function fakeApi(colorGrading: ColorGradingParams = DEFAULT_GRADING): Rig
         },
         "api.settings",
       ),
+      i18n: fake<SafelightAPI["i18n"]>(
+        {
+          t,
+          useT: () => t,
+          language: () => language,
+          useLanguage: () => language,
+          onChange: () => () => {},
+        },
+        "api.i18n",
+      ),
       components: fake<SafelightAPI["components"]>({ Panel, Slider, ColourWheel }, "api.components"),
       stores: fake<SafelightAPI["stores"]>({ useDevelopStore: storeOf<DevelopState, FakeDevelop>(develop, "develop state") }, "api.stores"),
       ui: fake<SafelightAPI["ui"]>({ tokens: TOKENS, Stack }, "api.ui"),
@@ -270,5 +296,6 @@ export function fakeApi(colorGrading: ColorGradingParams = DEFAULT_GRADING): Rig
         if (!props) throw new Error("a colour wheel without props");
         return props;
       }),
+    asked,
   };
 }

@@ -1,0 +1,16 @@
+{
+  "Colour Grading": "顏色分級",
+  "Range slider labels": "範圍滑桿標籤",
+  "How the Shadow Range and Highlight Range sliders are labelled. Shadows and Highlights fit beside the other sliders; the full names say what they set, but Highlight Range always takes two lines, and with Larger text, Shadow Range does too.": "「陰影範圍」和「亮部範圍」滑桿的標籤方式。「陰影」和「亮部」能與其他滑桿並排放下；完整名稱說明滑桿調整的內容，但「亮部範圍」一律佔兩行，開啟「較大的文字」後「陰影範圍」也是如此。",
+  "Shadows, Highlights": "陰影、亮部",
+  "Shadow Range, Highlight Range": "陰影範圍、亮部範圍",
+  "Shadows": "陰影",
+  "Midtones": "中間調",
+  "Highlights": "亮部",
+  "Global": "整體",
+  "brightness": "亮度",
+  "Shadow Range": "陰影範圍",
+  "Highlight Range": "亮部範圍",
+  "Shadow Range: how far the Shadows wheel reaches up into the midtones": "陰影範圍：「陰影」色輪向上延伸到中間調的程度",
+  "Highlight Range: how far the Highlights wheel reaches down into the midtones": "亮部範圍：「亮部」色輪向下延伸到中間調的程度"
+}

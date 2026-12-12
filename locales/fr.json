@@ -1,0 +1,16 @@
+{
+  "Colour Grading": "Étalonnage des couleurs",
+  "Range slider labels": "Libellés des curseurs de plage",
+  "How the Shadow Range and Highlight Range sliders are labelled. Shadows and Highlights fit beside the other sliders; the full names say what they set, but Highlight Range always takes two lines, and with Larger text, Shadow Range does too.": "Comment les curseurs Plage des ombres et Plage des hautes lumières sont libellés. Ombres et Hautes lumières tiennent à côté des autres curseurs ; les noms complets disent ce qu'ils règlent, mais Plage des hautes lumières prend toujours deux lignes, et avec Texte plus grand, Plage des ombres aussi.",
+  "Shadows, Highlights": "Ombres, Hautes lumières",
+  "Shadow Range, Highlight Range": "Plage des ombres, Plage des hautes lumières",
+  "Shadows": "Ombres",
+  "Midtones": "Tons moyens",
+  "Highlights": "Hautes lumières",
+  "Global": "Global",
+  "brightness": "luminosité",
+  "Shadow Range": "Plage des ombres",
+  "Highlight Range": "Plage des hautes lumières",
+  "Shadow Range: how far the Shadows wheel reaches up into the midtones": "Plage des ombres : jusqu'où la roue Ombres s'étend vers les tons moyens",
+  "Highlight Range: how far the Highlights wheel reaches down into the midtones": "Plage des hautes lumières : jusqu'où la roue Hautes lumières s'étend vers les tons moyens"
+}

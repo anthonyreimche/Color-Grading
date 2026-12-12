@@ -1,0 +1,16 @@
+{
+  "Colour Grading": "Color Grading",
+  "Range slider labels": "Beschriftung der Bereichsregler",
+  "How the Shadow Range and Highlight Range sliders are labelled. Shadows and Highlights fit beside the other sliders; the full names say what they set, but Highlight Range always takes two lines, and with Larger text, Shadow Range does too.": "Wie die Regler „Tiefenbereich“ und „Lichterbereich“ beschriftet sind. „Tiefen“ und „Lichter“ passen neben die anderen Regler; die vollen Namen sagen, was sie einstellen, doch „Lichterbereich“ braucht immer zwei Zeilen und mit „Größerer Text“ auch „Tiefenbereich“.",
+  "Shadows, Highlights": "Tiefen, Lichter",
+  "Shadow Range, Highlight Range": "Tiefenbereich, Lichterbereich",
+  "Shadows": "Tiefen",
+  "Midtones": "Mitteltöne",
+  "Highlights": "Lichter",
+  "Global": "Global",
+  "brightness": "Helligkeit",
+  "Shadow Range": "Tiefenbereich",
+  "Highlight Range": "Lichterbereich",
+  "Shadow Range: how far the Shadows wheel reaches up into the midtones": "Tiefenbereich: wie weit das Farbrad „Tiefen“ in die Mitteltöne hineinreicht",
+  "Highlight Range: how far the Highlights wheel reaches down into the midtones": "Lichterbereich: wie weit das Farbrad „Lichter“ in die Mitteltöne hineinreicht"
+}
